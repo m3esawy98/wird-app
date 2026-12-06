@@ -46,7 +46,10 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 <body>
 
 <style>
-.head{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 0 18px;border-radius:0 0 26px 26px;
+/* الآيفون كتطبيق على الشاشة الرئيسية: iOS بيعمل تغبيش تحت الساعة، فالمحتوى ينزل تحته */
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:root{--vedge:calc(env(safe-area-inset-top) + 30px)}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone) and (min-width:700px){:root{--edge:calc(env(safe-area-inset-top) + 36px)}}}
+.head{position:relative;overflow:hidden;color:#fff;padding:max(calc(env(safe-area-inset-top) + 12px),var(--vedge,0px),calc(var(--edge,0px) + 4px)) 0 18px;border-radius:0 0 26px 26px;
  background:radial-gradient(70% 120% at 100% 0%,rgba(94,234,212,.45),transparent 60%),linear-gradient(135deg,#0d9488 0%,#0f766e 55%,#115e59 100%)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
 .brand{display:flex;align-items:center;gap:8px;font:600 15px "Readex Pro",sans-serif;color:#fff}
