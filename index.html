@@ -113,6 +113,23 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 .task.off{background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
 .task.off .ico{background:var(--line);color:var(--muted)}
 .task.off .main{color:var(--muted);font-weight:500;font-size:16px}
+.task{flex-wrap:wrap}
+.pages{flex-basis:100%;margin-top:2px}
+.ptog{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;min-height:40px;text-align:start}
+.ptog .tr{flex:1;height:8px;border-radius:999px;background:var(--s);overflow:hidden}
+.ptog .tr i{display:block;height:100%;background:var(--c);border-radius:999px;transition:width .3s}
+.ptog span{font-size:13px;font-weight:600;color:var(--c);white-space:nowrap}
+.ptog svg{flex:none;color:var(--muted);transition:transform .2s}
+.pages.open .ptog svg{transform:rotate(180deg)}
+.pgrid{display:none;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:6px}
+.pages.open .pgrid{display:grid}
+.pp{height:42px;border-radius:12px;border:1.5px solid var(--c);background:transparent;color:var(--c);font:600 15px "Readex Pro",sans-serif;display:grid;place-items:center}
+.pp.part{border-style:dashed}
+.pp.on{background:var(--c);color:#fff;border-style:solid}
+.pnote{display:none;margin-top:8px;font-size:12px;color:var(--muted)}
+.pages.open .pnote{display:block}
+.task.done .ptog .tr{background:rgba(255,255,255,.6)}
+.pcount{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .t-rd{--c:var(--rd);--s:var(--rd-s);--g:var(--rd-g)}.t-mm{--c:var(--mm);--s:var(--mm-s);--g:var(--mm-g)}.t-nr{--c:var(--nr);--s:var(--nr-s);--g:var(--nr-g)}.t-fr{--c:var(--fr);--s:var(--fr-s);--g:var(--fr-g)}
 .all{margin-top:12px;padding:14px;border-radius:20px;text-align:center;font:600 16px "Readex Pro",sans-serif;color:#3b2a06;background:linear-gradient(135deg,#f6dc8f,#e0b85c)}
 </style>
@@ -220,11 +237,23 @@ function tasksOf(i){
   if(mm){const s=split(mm[2]);L.push({k:'mm',lbl:'الحفظ',note:`الجزء ${ar(d.juz)}، ${mm[1]}، يوم ${ar(wd)} من ٧`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
   else L.push({k:'mm',lbl:'الحفظ',note:`يوم ${ar(wd)} من ٧`,main:d.mem,pg:''});
   if(d.nr==='—') L.push({k:'nr',lbl:'المراجعة القريبة',main:'مفيش مراجعة قريبة النهارده',off:1});
-  else {const s=split(d.nr);L.push({k:'nr',lbl:'المراجعة القريبة',note:'ثابتة طول الأسبوع',main:s.main,pg:s.pg})}
+  else {const s=split(d.nr);L.push({k:'nr',lbl:'المراجعة القريبة',note:'ثابتة طول الأسبوع',main:s.main,pg:s.pg,pages:pagesOf(s.pg)})}
   if(d.fr==='راحة') L.push({k:'fr',lbl:'المراجعة البعيدة',main:'الجمعة راحة من المراجعة البعيدة',off:1});
   else if(d.fr==='—') L.push({k:'fr',lbl:'المراجعة البعيدة',main:'لسه مفيش محفوظ عدى عليه ٣٠ يوم',off:1});
-  else {const s=split(d.fr);L.push({k:'fr',lbl:'المراجعة البعيدة',note:`جزء ${ar(wd)} من ٦`,main:s.main,pg:s.pg})}
+  else {const s=split(d.fr);L.push({k:'fr',lbl:'المراجعة البعيدة',note:`جزء ${ar(wd)} من ٦`,main:s.main,pg:s.pg,pages:pagesOf(s.pg)})}
   return L;
+}
+// صفحات المراجعة: من "ص ١١–٢٢" لقايمة أرقام
+const PAGED=['nr','fr'];
+const toN=s=>+String(s).replace(/[٠-٩]/g,c=>AR.indexOf(c));
+function pagesOf(pg){const m=/ص\s*([٠-٩0-9]+)(?:\s*–\s*([٠-٩0-9]+))?/.exec(pg||'');if(!m)return[];const a=toN(m[1]),b=m[2]?toN(m[2]):a,L=[];for(let p=a;p<=b;p++)L.push(p);return L}
+const openP=new Set();
+const donePages=(i,k)=>new Set((state[DAYS[i].d]&&state[DAYS[i].d][k+'p'])||[]);
+function pagesHtml(t){
+  const ps=t.pages, dn=donePages(cur,t.k), done=isDone(cur,t.k), n=done?ps.length:ps.filter(p=>dn.has(p)).length, open=openP.has(t.k);
+  return `<div class="pages${open?' open':''}"><button class="ptog" data-k="${t.k}" aria-expanded="${open}"><div class="tr"><i style="width:${n/ps.length*100}%"></i></div><span>${ar(n)} من ${ar(ps.length)} صفحة</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="pgrid">${ps.map((p,j)=>`<button class="pp${done||dn.has(p)?' on':''}${ps.length>1&&(j===0||j===ps.length-1)?' part':''}" data-k="${t.k}" data-p="${p}" aria-pressed="${done||dn.has(p)}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`).join('')}</div>
+  ${ps.length>1?'<div class="pnote">الإطار المنقّط: أول وآخر صفحة ممكن يكون منهم جزء بس، لأن الربع ممكن يبدأ أو يخلص في نص الصفحة.</div>':''}</div>`;
 }
 const ACT=DAYS.map((_,i)=>tasksOf(i).filter(t=>!t.off).map(t=>t.k));
 const isDone=(i,k)=>!!(state[DAYS[i].d]&&state[DAYS[i].d][k]);
@@ -235,7 +264,8 @@ const dayDate=i=>new Date(DAYS[i].d+'T12:00:00');
 function dayBtn(i,small){
   const x=DAYS[i], a=ACT[i], n=doneN(i), cls=['wd'];
   if(i===cur)cls.push('sel'); if(i===todayIdx)cls.push('tdy');
-  if(a.length&&n===a.length)cls.push('full'); else if(n)cls.push('part'); else if(small&&i<todayIdx)cls.push('miss');
+  const someP=state[x.d]&&PAGED.some(k=>(state[x.d][k+'p']||[]).length);
+  if(a.length&&n===a.length)cls.push('full'); else if(n||someP)cls.push('part'); else if(small&&i<todayIdx)cls.push('miss');
   return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(x.day)} ${ar(dayDate(i).getDate())}"><small>${i===todayIdx?'النهارده':esc(x.day.replace(/^ال/,''))}</small><b>${ar(dayDate(i).getDate())}</b><i>${a.map(k=>`<u class="${isDone(i,k)?'on':''}" style="--c:var(--${k})"></u>`).join('')}</i></button>`;
 }
 
@@ -250,6 +280,7 @@ function render(){
     <div class="body"><div class="lbl">${esc(t.lbl)}${t.note?`<em>${esc(t.note)}</em>`:''}</div>
     <div class="main">${esc(t.main)}</div>${t.pg?`<span class="pg">${esc(t.pg)}</span>`:''}</div>
     ${t.off?'':`<button class="chk" data-k="${t.k}" aria-pressed="${isDone(cur,t.k)}" aria-label="علّم إنك خلصت ${esc(t.lbl)}">${CHECK}</button>`}
+    ${!t.off&&PAGED.includes(t.k)&&t.pages.length?pagesHtml(t):''}
   </article>`).join('');
   const a=ACT[cur], n=doneN(cur), all=a.length&&n===a.length;
   $('ringTxt').textContent=`${ar(n)}/${ar(a.length)}`;
@@ -266,7 +297,7 @@ function render(){
     let tot=0,dn=0,late=0;
     ACT.forEach((x,i)=>{if(!x.includes(k))return;tot++;if(isDone(i,k))dn++;else if(i<todayIdx)late++});
     return `<div class="st t-${k}"><span>${NAMES[k]}</span><div class="tr"><i style="width:${tot?dn/tot*100:0}%"></i></div><b class="${late?'late':''}">${ar(dn)} من ${ar(tot)} يوم${late?`، فاتك ${ar(late)}`:''}</b></div>`;
-  }).join('');
+  }).join('')+(()=>{let pgs=0;DAYS.forEach((x,i)=>{for(const t of tasksOf(i)){if(t.off||!PAGED.includes(t.k))continue;pgs+=isDone(i,t.k)?t.pages.length:donePages(i,t.k).size}});return `<div class="pcount">راجعت ${ar(pgs)} صفحة لحد دلوقتي</div>`})();
   if(!$('sheet').classList.contains('hidden'))renderCal();
 }
 function renderCal(){
@@ -288,10 +319,25 @@ function save(){
 function go(i){cur=Math.max(0,Math.min(DAYS.length-1,i));render()}
 
 $('tasks').addEventListener('click',e=>{
+  const tg=e.target.closest('.ptog');
+  if(tg){const k=tg.dataset.k;openP.has(k)?openP.delete(k):openP.add(k);render();return}
+  const d=DAYS[cur].d;
+  const pb=e.target.closest('.pp');
+  if(pb){
+    const k=pb.dataset.k,p=+pb.dataset.p,all=tasksOf(cur).find(t=>t.k===k).pages;
+    state[d]=state[d]||{};
+    const s=new Set(state[d][k]?all:(state[d][k+'p']||[]));
+    s.has(p)?s.delete(p):s.add(p);
+    if(s.size)state[d][k+'p']=all.filter(x=>s.has(x));else delete state[d][k+'p'];
+    if(s.size===all.length){state[d][k]=1;delete state[d][k+'p']}else delete state[d][k];
+    if(!Object.keys(state[d]).length)delete state[d];
+    render();save();return;
+  }
   const b=e.target.closest('.chk');if(!b)return;
-  const d=DAYS[cur].d,k=b.dataset.k;
+  const k=b.dataset.k;
   state[d]=state[d]||{};
   if(state[d][k])delete state[d][k];else state[d][k]=1;
+  delete state[d][k+'p'];
   if(!Object.keys(state[d]).length)delete state[d];
   render();save();
 });
