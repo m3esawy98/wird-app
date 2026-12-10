@@ -1,5 +1,5 @@
 // يخلّي التطبيق يفتح من غير نت، ويجيب آخر نسخة لما النت يبقى موجود
-const CACHE = 'wird-v1';
+const CACHE = 'wird-2026-12-10a';
 const FILES = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -21,8 +21,10 @@ self.addEventListener('fetch', e => {
     }).catch(() => r)));
     return;
   }
-  // ملفات التطبيق: الشبكة الأول، والكاش لو مفيش نت
-  e.respondWith(fetch(req).then(res => {
+  // ملف رقم النسخة: من الشبكة دايمًا
+  if (url.pathname === '/version.json') { e.respondWith(fetch(req, { cache: 'no-store' })); return; }
+  // ملفات التطبيق: الشبكة الأول (من غير كاش المتصفح)، والكاش لو مفيش نت
+  e.respondWith(fetch(req, { cache: 'no-store' }).then(res => {
     const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
   }).catch(() => caches.match(req).then(r => r || caches.match('/index.html'))));
 });

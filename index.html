@@ -352,10 +352,26 @@ $('openCal').addEventListener('click',openCal);$('closeCal').addEventListener('c
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sheet').classList.contains('hidden'))return;if(e.key==='ArrowRight')go(cur-1);if(e.key==='ArrowLeft')go(cur+1)});
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
-function checkDay(){const t=findToday();if(t!==todayIdx){const wasToday=cur===todayIdx;todayIdx=t;if(wasToday)cur=t;render()}}
+// رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
+const BUILD='2026-12-10a';
+let lastVerCheck=0, reloading=false;
+function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
+function checkVersion(){
+  const now=Date.now(); if(now-lastVerCheck<30000)return; lastVerCheck=now;
+  fetch('/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+    if(!v||!v.build||v.build===BUILD)return;
+    let tried='';try{tried=localStorage.getItem('wird-reload-for')||''}catch(e){}
+    if(tried===v.build)return;   // جربنا نحمّل النسخة دي قبل كده: مانعيدش تاني عشان مانلفّش
+    try{localStorage.setItem('wird-reload-for',v.build)}catch(e){}
+    reloadOnce();
+  }).catch(()=>{});
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+}
+// يوم جديد = تحميل جديد للصفحة، عشان الآيفون ممكن يسيب التطبيق في الخلفية أيام بنسخة قديمة
+function checkDay(){const t=findToday();if(t!==todayIdx){if(!document.hidden){reloadOnce();return}const wasToday=cur===todayIdx;todayIdx=t;if(wasToday)cur=t;render()}}
 function armMidnight(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,5);setTimeout(()=>{checkDay();armMidnight()},m-n)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
-window.addEventListener('focus',checkDay);window.addEventListener('pageshow',checkDay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkDay();checkVersion()}});
+window.addEventListener('focus',()=>{checkDay();checkVersion()});window.addEventListener('pageshow',e=>{if(e.persisted){reloadOnce();return}checkDay();checkVersion()});
 const dayTick=setInterval(checkDay,60000);armMidnight();
 
 $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(state);$('bkTxt').value=t;try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='اتنسخت، الصقها في Notes'}catch(e){$('bkTxt').select();$('bkMsg').textContent='انسخ الكلام اللي في المربع'}});
@@ -363,7 +379,11 @@ $('bkLoad').addEventListener('click',()=>{try{const v=JSON.parse($('bkTxt').valu
 
 render();
 
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator){
+  const hadCtl=!!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;reloadOnce()}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});checkVersion()});
+}
 }
 </script>
 </body>
