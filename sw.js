@@ -1,5 +1,5 @@
 // يخلّي التطبيق يفتح من غير نت، ويجيب آخر نسخة لما النت يبقى موجود
-const CACHE = 'wird-2026-12-11e';
+const CACHE = 'wird-2026-12-11f';
 const FILES = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
