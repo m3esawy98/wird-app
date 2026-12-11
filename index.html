@@ -248,13 +248,16 @@ let todayIdx=findToday(), cur=todayIdx;
 for(const v of Object.values(state)){if(v&&typeof v==='object'){delete v.nrp;delete v.frp}}
 
 function split(t){const m=/^(.*?)\s*\((ص [^)]*)\)(.*)$/.exec(t);return m?{main:m[1],pg:m[2],tail:m[3].replace(/^\s*—\s*/,'')}:{main:t,pg:'',tail:''}}
+// «الربع الثاني من الحزب ٢» ← «الربع ٢، الحزب ٢»
+const ORD={'الأول':'١','الثاني':'٢','الثالث':'٣','الرابع':'٤'};
+function rubShort(t){const m=/^الربع (\S+) من الحزب (\S+)$/.exec(t);return m?`الربع ${ORD[m[1]]||m[1]}، الحزب ${m[2]}`:t}
 function tasksOf(i){
   const d=DAYS[i], wd=i%7+1, L=[];
   const r=split(d.rd);L.push({k:'rd',lbl:'القراءة',note:`الختمة ${ar(d.k)}`,main:r.main,pg:r.pg});
   // الحفظ من السبت للخميس، والجمعة تحضير لربع الأسبوع الجاي
   if(wd===7){
     const nx=DAYS[i+1], pm=nx&&/^(الربع \S+ من الحزب \S+): (.*)$/.exec(nx.mem);
-    if(pm){const s=split(pm[2]);L.push({k:'mm',lbl:'تحضير',note:`ربع الأسبوع الجاي: الجزء ${ar(nx.juz)}، ${pm[1]}`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
+    if(pm){const s=split(pm[2]);L.push({k:'mm',lbl:'تحضير',note:`ربع الأسبوع الجاي: ${rubShort(pm[1])}، الجزء ${ar(nx.juz)}`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
     else if(nx) L.push({k:'mm',lbl:'تحضير',note:'الأسبوع الجاي أسبوع تثبيت',main:'جهّز لمراجعة سورة البقرة كاملة',pg:''});
     else L.push({k:'mm',lbl:'تحضير',main:'مفيش حفظ جديد',off:1});
   } else {
@@ -388,7 +391,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11g';
+const BUILD='2026-12-11h';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
