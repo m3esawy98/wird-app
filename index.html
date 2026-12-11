@@ -238,9 +238,17 @@ function split(t){const m=/^(.*?)\s*\((ص [^)]*)\)(.*)$/.exec(t);return m?{main:
 function tasksOf(i){
   const d=DAYS[i], wd=i%7+1, L=[];
   const r=split(d.rd);L.push({k:'rd',lbl:'القراءة',note:`الختمة ${ar(d.k)}`,main:r.main,pg:r.pg});
-  const mm=/^(الربع \S+ من الحزب \S+): (.*)$/.exec(d.mem);
-  if(mm){const s=split(mm[2]);L.push({k:'mm',lbl:'الحفظ',note:`الجزء ${ar(d.juz)}، ${mm[1]}، يوم ${ar(wd)} من ٧`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
-  else L.push({k:'mm',lbl:'الحفظ',note:`يوم ${ar(wd)} من ٧`,main:d.mem,pg:''});
+  // الحفظ من السبت للخميس، والجمعة تحضير لربع الأسبوع الجاي
+  if(wd===7){
+    const nx=DAYS[i+1], pm=nx&&/^(الربع \S+ من الحزب \S+): (.*)$/.exec(nx.mem);
+    if(pm){const s=split(pm[2]);L.push({k:'mm',lbl:'تحضير',note:`ربع الأسبوع الجاي: الجزء ${ar(nx.juz)}، ${pm[1]}`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
+    else if(nx) L.push({k:'mm',lbl:'تحضير',note:'الأسبوع الجاي أسبوع تثبيت',main:'جهّز لمراجعة سورة البقرة كاملة',pg:''});
+    else L.push({k:'mm',lbl:'تحضير',main:'مفيش حفظ جديد',off:1});
+  } else {
+    const mm=/^(الربع \S+ من الحزب \S+): (.*)$/.exec(d.mem);
+    if(mm){const s=split(mm[2]);L.push({k:'mm',lbl:'الحفظ',note:`الجزء ${ar(d.juz)}، ${mm[1]}، يوم ${ar(wd)} من ٦`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
+    else L.push({k:'mm',lbl:'الحفظ',note:`يوم ${ar(wd)} من ٦`,main:d.mem,pg:''});
+  }
   if(d.nr==='—') L.push({k:'nr',lbl:'المراجعة القريبة',main:'مفيش مراجعة قريبة النهارده',off:1});
   else {const s=split(d.nr);L.push({k:'nr',lbl:'المراجعة القريبة',note:'ثابتة طول الأسبوع',main:s.main,pg:s.pg,units:d.nrU||[]})}
   if(d.fr==='راحة') L.push({k:'fr',lbl:'المراجعة البعيدة',main:'الجمعة راحة من المراجعة البعيدة',off:1});
@@ -365,7 +373,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11a';
+const BUILD='2026-12-11b';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
