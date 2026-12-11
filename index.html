@@ -262,7 +262,7 @@ function tasksOf(i){
     else L.push({k:'mm',lbl:'تحضير',main:'مفيش حفظ جديد',off:1});
   } else {
     const mm=/^(الربع \S+ من الحزب \S+): (.*)$/.exec(d.mem);
-    if(mm){const s=split(mm[2]);L.push({k:'mm',lbl:'الحفظ',note:`الجزء ${ar(d.juz)}، ${mm[1]}، يوم ${ar(wd)} من ٦`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
+    if(mm){const s=split(mm[2]);L.push({k:'mm',lbl:'الحفظ',note:`${rubShort(mm[1])}، الجزء ${ar(d.juz)}، يوم ${ar(wd)} من ٦`,main:s.main+(s.tail?'، '+s.tail:''),pg:s.pg})}
     else L.push({k:'mm',lbl:'الحفظ',note:`يوم ${ar(wd)} من ٦`,main:d.mem,pg:''});
   }
   if(d.nr==='—') L.push({k:'nr',lbl:'المراجعة القريبة',main:'مفيش مراجعة قريبة النهارده',off:1});
@@ -391,7 +391,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11h';
+const BUILD='2026-12-11i';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
