@@ -32,6 +32,7 @@
 --mm:light-dark(#059669,#6ee7b7);--mm-s:light-dark(#e7f8f1,#11291f);--mm-g:#34d399;
 --nr:light-dark(#ea580c,#fdba74);--nr-s:light-dark(#fff1e8,#33200f);--nr-g:#fb923c;
 --fr:light-dark(#db2777,#f9a8d4);--fr-s:light-dark(#fdeef6,#33182a);--fr-g:#f472b6}
+:root{--onc:light-dark(#ffffff,#16110a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -123,15 +124,20 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 .pages.open .ptog svg{transform:rotate(180deg)}
 .ulist{display:none;gap:6px;margin-top:6px}
 .pages.open .ulist{display:grid}
-.rb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--c);background:transparent;padding:6px 12px;text-align:start;color:var(--c)}
-.rb .n{flex:1;font:600 15px "Readex Pro",sans-serif}
-.rb .r{font-size:12px;opacity:.85}
-.rb .ck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;color:transparent}
-.rb.on{background:var(--c);color:#fff}.rb.on .ck{background:#fff;border-color:#fff;color:var(--c)}
-.psub{font-size:12px;color:var(--muted);margin-top:6px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-.pp{height:42px;border-radius:12px;border:1.5px dashed var(--c);background:transparent;color:var(--c);font:600 15px "Readex Pro",sans-serif;display:grid;place-items:center}
-.pp.on{background:var(--c);color:#fff;border-style:solid}
+.ulist{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rb{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:58px;border-radius:14px;border:0;background:var(--s);padding:8px 12px 8px 36px;text-align:start;color:var(--c);transition:background .2s,transform .12s}
+.rb:active{transform:scale(.97)}
+.rb .n{font:600 14px/1.3 "Readex Pro",sans-serif}
+.rb .r{font-size:12px;line-height:1.35;color:var(--ink);opacity:.7}
+.rb .ck{position:absolute;left:10px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;color:transparent;background:var(--card)}
+.rb.on{background:var(--c);color:var(--onc)}.rb.on .r{color:var(--onc);opacity:.85}.rb.on .ck{background:var(--onc);border-color:var(--onc);color:var(--c)}
+.task.done .rb:not(.on){background:var(--card)}
+.psub{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:4px}
+.pgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.pp{height:40px;border-radius:12px;border:0;background:var(--s);color:var(--c);font:600 15px "Readex Pro",sans-serif;display:grid;place-items:center;transition:background .2s,transform .12s}
+.pp:active{transform:scale(.95)}
+.pp.on{background:var(--c);color:var(--onc)}
+@media(max-width:340px){.ulist{grid-template-columns:minmax(0,1fr)}}
 .task.done .ptog .tr{background:rgba(255,255,255,.6)}
 .pcount{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 .t-rd{--c:var(--rd);--s:var(--rd-s);--g:var(--rd-g)}.t-mm{--c:var(--mm);--s:var(--mm-s);--g:var(--mm-g)}.t-nr{--c:var(--nr);--s:var(--nr-s);--g:var(--nr-g)}.t-fr{--c:var(--fr);--s:var(--fr-s);--g:var(--fr-g)}
@@ -373,7 +379,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11c';
+const BUILD='2026-12-11d';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
