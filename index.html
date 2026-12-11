@@ -127,7 +127,8 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 .ulist{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rb{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:58px;border-radius:14px;border:0;background:var(--s);padding:8px 12px 8px 36px;text-align:start;color:var(--c);transition:background .2s,transform .12s}
 .rb:active{transform:scale(.97)}
-.rb .n{font:600 14px/1.3 "Readex Pro",sans-serif}
+.rb .n{font:600 14px/1.3 "Readex Pro",sans-serif;color:var(--ink)}
+.rb.on .n{color:var(--onc)}
 .rb .r{font-size:12px;line-height:1.35;color:var(--ink);opacity:.7}
 .rb .ck{position:absolute;left:10px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;color:transparent;background:var(--card)}
 .rb.on{background:var(--c);color:var(--onc)}.rb.on .r{color:var(--onc);opacity:.85}.rb.on .ck{background:var(--onc);border-color:var(--onc);color:var(--c)}
@@ -379,7 +380,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11d';
+const BUILD='2026-12-11e';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
