@@ -133,6 +133,12 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 .rb .ck{position:absolute;left:10px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;color:transparent;background:var(--card)}
 .rb.on{background:var(--c);color:var(--onc)}.rb.on .r{color:var(--onc);opacity:.85}.rb.on .ck{background:var(--onc);border-color:var(--onc);color:var(--c)}
 .task.done .rb:not(.on){background:var(--card)}
+.hz1{--c:light-dark(#059669,#6ee7b7);--s:light-dark(#e3f6ec,#12291f)}
+.hz2{--c:light-dark(#b45309,#fcd34d);--s:light-dark(#fdf1d6,#30250c)}
+.hz3{--c:light-dark(#0369a1,#7dd3fc);--s:light-dark(#e0f1fb,#0c2433)}
+.hz4{--c:light-dark(#7c3aed,#c4b5fd);--s:light-dark(#efe8fe,#231a3a)}
+.hz5{--c:light-dark(#e11d48,#fda4af);--s:light-dark(#ffe7ec,#38171f)}
+
 .psub{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:4px}
 .pgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
 .pp{height:40px;border-radius:12px;border:0;background:var(--s);color:var(--c);font:600 15px "Readex Pro",sans-serif;display:grid;place-items:center;transition:background .2s,transform .12s}
@@ -268,6 +274,8 @@ const PAGED=['nr','fr'];
 const cnt=(n,one,many)=>`${ar(n)} ${n>2&&n<11?many:one}`;
 const openP=new Set();
 function unitIds(t){const L=[];t.units.forEach((u,j)=>{if(u.t==='r')L.push(u.id);else u.pages.forEach(p=>L.push(`q${j}-${p}`))});return L}
+// رقم الحزب (١–٥ بيلفّ) عشان كل حزب ياخد لون
+function hzOf(u){let h;if(u.t==='r')h=Math.floor(+u.id.slice(1)/4)+1;else{const m=/الحزب\s*([٠-٩]+)/.exec(u.of||'');h=m?+m[1].replace(/[٠-٩]/g,c=>AR.indexOf(c)):1}return (h-1)%5+1}
 const doneUnits=(i,k)=>new Set((state[DAYS[i].d]&&state[DAYS[i].d][k+'u'])||[]);
 const RUB_CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function unitsHtml(t){
@@ -280,7 +288,7 @@ function unitsHtml(t){
   if(rubs.length)parts.push(`${ar(rd)} من ${cnt(rubs.length,'ربع','أرباع')}`);
   if(pt)parts.push(`${ar(pd)} من ${cnt(pt,'صفحة','صفحات')}`);
   return `<div class="pages${open?' open':''}"><button class="ptog" data-k="${t.k}" aria-expanded="${open}"><div class="tr"><i style="width:${tot?n/tot*100:0}%"></i></div><span>${parts.join('، ')}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-  <div class="ulist">${t.units.map((u,j)=>u.t==='r'?`<button class="rb${on(u.id)?' on':''}" data-k="${t.k}" data-id="${u.id}" aria-pressed="${on(u.id)}"><span class="ck">${RUB_CK}</span><span class="n">${esc(u.lbl)}</span><span class="r">${esc(u.rng)}</span></button>`:`<div class="psub">جزء من ${esc(u.of)} (${esc(u.rng)})</div><div class="pgrid">${u.pages.map(p=>`<button class="pp${on(`q${j}-${p}`)?' on':''}" data-k="${t.k}" data-id="q${j}-${p}" aria-pressed="${on(`q${j}-${p}`)}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`).join('')}</div>`).join('')}</div></div>`;
+  <div class="ulist">${t.units.map((u,j)=>u.t==='r'?`<button class="rb hz${hzOf(u)}${on(u.id)?' on':''}" data-k="${t.k}" data-id="${u.id}" aria-pressed="${on(u.id)}"><span class="ck">${RUB_CK}</span><span class="n">${esc(u.lbl)}</span><span class="r">${esc(u.rng)}</span></button>`:`<div class="psub">جزء من ${esc(u.of)} (${esc(u.rng)})</div><div class="pgrid hz${hzOf(u)}">${u.pages.map(p=>`<button class="pp${on(`q${j}-${p}`)?' on':''}" data-k="${t.k}" data-id="q${j}-${p}" aria-pressed="${on(`q${j}-${p}`)}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`).join('')}</div>`).join('')}</div></div>`;
 }
 const ACT=DAYS.map((_,i)=>tasksOf(i).filter(t=>!t.off).map(t=>t.k));
 const isDone=(i,k)=>!!(state[DAYS[i].d]&&state[DAYS[i].d][k]);
@@ -380,7 +388,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-11f';
+const BUILD='2026-12-11g';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
