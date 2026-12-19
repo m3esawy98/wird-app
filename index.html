@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}
 .task.done .rb:not(.on){background:var(--card)}
 .ulist.wide{grid-template-columns:minmax(0,1fr)}
 .ulist.wide .rb{padding:10px 14px 10px 44px;min-height:0}
-.rb .st{font:19px/2 "Amiri Quran","Amiri",serif;color:var(--ink);margin:0 0 2px;align-self:stretch;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb .st{font:19px/2 "Amiri Quran","Amiri",serif;color:var(--ink);margin:0 0 2px;align-self:stretch;min-width:0;white-space:nowrap;overflow:hidden}
 .rb.on .st{color:var(--onc)}
 
 .hz1{--c:light-dark(#059669,#6ee7b7);--s:light-dark(#e3f6ec,#12291f)}
@@ -313,6 +313,17 @@ function dayBtn(i,small){
   return `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${esc(x.day)} ${ar(dayDate(i).getDate())}"><small>${i===todayIdx?'النهارده':esc(x.day.replace(/^ال/,''))}</small><b>${ar(dayDate(i).getDate())}</b><i>${a.map(k=>`<u class="${isDone(i,k)?'on':''}" style="--c:var(--${k})"></u>`).join('')}</i></button>`;
 }
 
+
+// بداية الربع: لو مش داخلة في السطر، نصغّر الخط لحد ما تدخل كاملة (لحد ١٣ بكسل)
+function fitStarts(){
+  document.querySelectorAll('.ulist').forEach(list=>{
+    const els=[...list.querySelectorAll('.rb .st')]; if(!els.length)return;
+    els.forEach(el=>el.style.fontSize='');
+    let min=99;
+    els.forEach(el=>{let fs=parseFloat(getComputedStyle(el).fontSize)||19;while(el.scrollWidth>el.clientWidth+1&&fs>13){fs-=0.5;el.style.fontSize=fs+'px'}min=Math.min(min,fs)});
+    els.forEach(el=>el.style.fontSize=min+'px');   // نفس المقاس لكل كروت القايمة
+  });
+}
 function render(){
   const d=DAYS[cur], dt=dayDate(cur);
   $('dTitle').textContent=`${d.day} ${ar(dt.getDate())} ${MON[dt.getMonth()]}`;
@@ -343,6 +354,7 @@ function render(){
     return `<div class="st t-${k}"><span>${NAMES[k]}</span><div class="tr"><i style="width:${tot?dn/tot*100:0}%"></i></div><b class="${late?'late':''}">${ar(dn)} من ${ar(tot)} يوم${late?`، فاتك ${ar(late)}`:''}</b></div>`;
   }).join('')+(()=>{let rb=0,pg=0;DAYS.forEach((x,i)=>{for(const t of tasksOf(i)){if(t.off||!PAGED.includes(t.k)||!t.units)continue;const all=isDone(i,t.k),dn=doneUnits(i,t.k);t.units.forEach((u,j)=>{if(u.t==='r'){if(all||dn.has(u.id))rb++}else u.pages.forEach(p=>{if(all||dn.has(`q${j}-${p}`))pg++})})}});return `<div class="pcount">راجعت ${cnt(rb,'ربع','أرباع')} و${cnt(pg,'صفحة','صفحات')} لحد دلوقتي</div>`})();
   if(!$('sheet').classList.contains('hidden'))renderCal();
+  fitStarts();
 }
 function renderCal(){
   let h='';
@@ -397,7 +409,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal();if(!$('sh
 
 // يقلب على اليوم الجديد لوحده: لما التطبيق يرجع للشاشة، وكل دقيقة، وبالظبط بعد نص الليل
 // رقم النسخة: لو اتغيّر على السيرفر، التطبيق بيعيد تحميل نفسه
-const BUILD='2026-12-19d';
+const BUILD='2026-12-19e';
 let lastVerCheck=0, reloading=false;
 function reloadOnce(){if(reloading)return;reloading=true;location.reload()}
 function checkVersion(){
@@ -422,6 +434,8 @@ $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(state);$('
 $('bkLoad').addEventListener('click',()=>{try{const v=JSON.parse($('bkTxt').value.trim());if(!v||typeof v!=='object'||Array.isArray(v))throw 0;for(const [d,o] of Object.entries(v)){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||typeof o!=='object')throw 0}state=v;save();render();$('bkMsg').textContent='رجعت علاماتك'}catch(e){$('bkMsg').textContent='الكلام ده مش نسخة احتياطية صحيحة'}});
 
 render();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitStarts);
+window.addEventListener('resize',fitStarts);
 
 if('serviceWorker' in navigator){
   const hadCtl=!!navigator.serviceWorker.controller; let reloaded=false;
